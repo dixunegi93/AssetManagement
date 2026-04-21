@@ -1,0 +1,22 @@
+[
+  {
+    "institution_id": "amex_bank",
+    "name": "Everyday Bank",
+    "type": "bank"
+  },
+  {
+    "institution_id": "sofi_bank",
+    "name": "Sofi Bank",
+    "type": "bank"
+  },
+  {
+    "institution_id": "inst_broker",
+    "name": "North Star Brokerage",
+    "type": "brokerage"
+  },
+  {
+    "institution_id": "inst_card",
+    "name": "Summit Card",
+    "type": "credit_card"
+  }
+]

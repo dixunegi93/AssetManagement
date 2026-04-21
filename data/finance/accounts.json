@@ -1,0 +1,79 @@
+[
+  {
+    "account_id": "acct_checking_amex",
+    "institution_id": "amex_bank",
+    "name": "American Express",
+    "account_type": "checking",
+    "current_value": 8363.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-15T00:10:31.877794"
+  },
+   {
+    "account_id": "acct_checking_sofi",
+    "institution_id": "sofi_bank",
+    "name": "Sofi Checking",
+    "account_type": "checking",
+    "current_value": 6192.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-18T00:10:31.877794"
+  },
+  {
+    "account_id": "acct_checking_chase",
+    "institution_id": "chase_bank",
+    "name": "Chase Checking",
+    "account_type": "checking",
+    "current_value": 4048.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-18T00:11:45.877794"
+  },
+  {
+    "account_id": "acct_savings_apple",
+    "institution_id": "inst_bank_apple",
+    "name": "Apple Savings",
+    "account_type": "savings",
+    "current_value": 28764.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-15T00:10:31.877917"
+  },
+   {
+    "account_id": "acct_savings_santdander",
+    "institution_id": "inst_bank_santdander",
+    "name": "Open Bank Savings",
+    "account_type": "savings",
+    "current_value": 50408.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-15T00:10:31.877917"
+  },
+  {
+    "account_id": "acct_brokerage_Fidility",
+    "institution_id": "inst_fidility",
+    "name": "Fidility Investments",
+    "account_type": "brokerage",
+    "current_value": 43000.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-15T00:10:31.878021"
+  },
+    {
+    "account_id": "acct_brokerage_principal",
+    "institution_id": "inst_principal",
+    "name": "Principal",
+    "account_type": "retirement",
+    "current_value": 92000.0,
+    "currency": "USD",
+    "is_asset": true,
+    "source_type": "seed",
+    "created_at": "2026-04-15T00:10:31.878021"
+  }
+]

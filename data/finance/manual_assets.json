@@ -1,0 +1,12 @@
+[
+  {
+    "asset_id": "asset_home",
+    "name": "Primary Residence - Plot",
+    "asset_type": "real_estate",
+    "current_value": 200000.0,
+    "currency": "USD",
+    "source_type": "seed",
+    "notes": "Manual valuation for MVP sample data",
+    "created_at": "2026-04-15T00:10:31.878124"
+  }
+]

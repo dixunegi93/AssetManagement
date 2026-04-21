@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal Finance Dashboard</title>
+  <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+  <style>
+    :root {
+      --bg: #f6f3ed;
+      --surface: #fffdf8;
+      --surface-2: #efe7d8;
+      --ink: #21312b;
+      --muted: #5c6d66;
+      --accent: #1f7a63;
+      --accent-2: #c26a2d;
+      --danger: #b44747;
+      --border: #ded2bd;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(194,106,45,0.18), transparent 25%),
+        linear-gradient(180deg, #fbf7f0 0%, var(--bg) 100%);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 18px 40px;
+    }
+
+    .hero {
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      background: linear-gradient(145deg, rgba(31,122,99,0.10), rgba(255,253,248,0.92));
+      box-shadow: 0 18px 40px rgba(38, 30, 20, 0.07);
+    }
+
+    h1, h2 {
+      margin: 0 0 10px;
+      line-height: 1.1;
+    }
+
+    p { color: var(--muted); }
+
+    .grid {
+      display: grid;
+      gap: 18px;
+      margin-top: 20px;
+    }
+
+    .cards {
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .two-up {
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 10px 28px rgba(33, 49, 43, 0.06);
+    }
+
+    .metric {
+      font-size: 2rem;
+      color: var(--accent);
+    }
+
+    .metric.negative { color: var(--danger); }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--ink);
+      font-size: 0.82rem;
+      margin-top: 8px;
+    }
+
+    .chart {
+      width: 100%;
+      height: 240px;
+      margin-top: 8px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(31,122,99,0.04), rgba(31,122,99,0));
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .net::before { background: var(--accent); }
+    .asset::before { background: var(--accent-2); }
+    .debt::before { background: var(--danger); }
+    .legend-item::before { background: var(--legend-color, var(--accent)); }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin: 10px 0 0;
+    }
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(222, 210, 189, 0.75);
+    }
+
+    li:last-child { border-bottom: 0; }
+
+    li.account-category {
+      font-weight: 600;
+      padding: 12px 0 8px 0;
+      margin-top: 8px;
+      border-bottom: 2px solid rgba(222, 210, 189, 0.5);
+      color: var(--primary);
+    }
+
+    li.account-category:first-child {
+      margin-top: 0;
+    }
+
+    li.account-item {
+      padding: 8px 0;
+      border-bottom: none;
+      border-bottom: 1px solid rgba(222, 210, 189, 0.3);
+      font-size: 0.95rem;
+    }
+
+    .small { font-size: 0.9rem; color: var(--muted); }
+
+    .allocation {
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .allocation-row {
+      display: grid;
+      grid-template-columns: 90px 1fr 54px;
+      gap: 10px;
+      align-items: center;
+      font-size: 0.92rem;
+    }
+
+    .bar {
+      width: 100%;
+      height: 10px;
+      background: #ebe3d4;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      border-radius: 999px;
+    }
+
+    @media (max-width: 700px) {
+      .metric { font-size: 1.65rem; }
+      .chart { height: 210px; }
+    }
+
+    .pie-center-label {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <h1>Personal Finance Dashboard</h1>
+      <p>Phase 1 MVP with seeded six-month history, month-on-month charts, and storage shaped for a three-year timeline.</p>
+      <div class="pill" id="history-pill">Loading history...</div>
+    </section>
+
+    <section class="grid cards">
+      <article class="panel">
+        <div class="small">Total Assets</div>
+        <div class="metric" id="assets-value">-</div>
+      </article>
+      <article class="panel">
+        <div class="small">Total Liabilities</div>
+        <div class="metric negative" id="liabilities-value">-</div>
+      </article>
+      <article class="panel">
+        <div class="small">Net Worth</div>
+        <div class="metric" id="net-worth-value">-</div>
+      </article>
+      <article class="panel">
+        <div class="small">Month on Month Change</div>
+        <div class="metric" id="mom-value">-</div>
+      </article>
+    </section>
+
+    <section class="grid two-up">
+      <article class="panel">
+        <h2>Net Worth MoM</h2>
+        <div class="chart" id="net-worth-chart"></div>
+        <div class="legend"><span class="net">Net worth change</span></div>
+      </article>
+      <article class="panel">
+        <h2>Total Asset Breakdown</h2>
+        <div class="chart" id="total-assets-chart"></div>
+        <div class="legend" id="total-assets-legend"></div>
+      </article>
+    </section>
+
+    <section class="grid two-up">
+      <article class="panel">
+        <h2>Allocation Snapshot</h2>
+        <div class="chart" id="allocation-list"></div>
+      </article>
+      <article class="panel">
+        <h2>Tracked Accounts And Assets</h2>
+        <ul id="accounts-list"></ul>
+      </article>
+    </section>
+
+    <section class="grid two-up">
+      <article class="panel">
+        <h2>Liabilities</h2>
+        <ul id="liabilities-list"></ul>
+      </article>
+      <article class="panel">
+        <h2>Deterministic Guidance</h2>
+        <ul id="guidance-list"></ul>
+      </article>
+    </section>
+  </main>
+
+  <script src="/static/google-charts-wrapper.js"></script>
+  <script>
+    const currency = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0
+    });
+
+    function formatCurrency(value) {
+      return currency.format(value || 0);
+    }
+
+
+
+    function renderPieLegend(items) {
+      const legend = document.getElementById("total-assets-legend");
+      legend.innerHTML = "";
+      items.forEach(item => {
+        const entry = document.createElement("span");
+        entry.className = "legend-item";
+        entry.style.setProperty("--legend-color", item.color);
+        entry.textContent = `${item.name} (${item.share}%)`;
+        legend.appendChild(entry);
+      });
+    }
+
+    async function renderAllocation(allocation) {
+      const allocationData = [
+        { label: "Cash", percentage: allocation.cash_pct },
+        { label: "Investments", percentage: allocation.investments_pct },
+        { label: "Real Estate", percentage: allocation.real_estate_pct },
+        { label: "Other", percentage: allocation.other_pct }
+      ];
+      await GoogleChartsWrapper.drawAllocationChart("allocation-list", allocationData);
+    }
+
+    function renderList(id, items, formatter) {
+      const list = document.getElementById(id);
+      list.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.innerHTML = formatter(item);
+        list.appendChild(li);
+      });
+    }
+
+    function renderGroupedAccounts(id, accounts, manualAssets) {
+      const list = document.getElementById(id);
+      list.innerHTML = "";
+
+      // Define account type display names and order
+      const typeOrder = ["checking", "savings", "brokerage", "retirement"];
+      const typeLabels = {
+        "checking": "Checking",
+        "savings": "Savings",
+        "brokerage": "Brokerage",
+        "retirement": "Retirement"
+      };
+
+      // Group accounts by account_type
+      const grouped = {};
+      accounts.forEach(account => {
+        if (!grouped[account.account_type]) {
+          grouped[account.account_type] = [];
+        }
+        grouped[account.account_type].push(account);
+      });
+
+      // Render accounts grouped by type in defined order
+      typeOrder.forEach(type => {
+        if (!grouped[type] || grouped[type].length === 0) return;
+
+        const typeAccounts = grouped[type];
+        const typeTotal = typeAccounts.reduce((sum, acc) => sum + (acc.current_value || 0), 0);
+
+        // Create category header with total
+        const categoryLi = document.createElement("li");
+        categoryLi.className = "account-category";
+        categoryLi.innerHTML = `
+          <div>
+            <strong>${typeLabels[type]}</strong>
+          </div>
+          <div><strong>${formatCurrency(typeTotal)}</strong></div>
+        `;
+        list.appendChild(categoryLi);
+
+        // Sort accounts by name within category
+        typeAccounts.sort((a, b) => a.name.localeCompare(b.name));
+
+        // Render individual accounts
+        typeAccounts.forEach(account => {
+          const accountLi = document.createElement("li");
+          accountLi.className = "account-item";
+          accountLi.innerHTML = `
+            <div style="padding-left: 1.5rem;">
+              <div>${account.name}</div>
+            </div>
+            <div>${formatCurrency(account.current_value || 0)}</div>
+          `;
+          list.appendChild(accountLi);
+        });
+      });
+
+      // Render manual assets separately
+      if (manualAssets && manualAssets.length > 0) {
+        const manualLi = document.createElement("li");
+        manualLi.className = "account-category";
+        manualLi.innerHTML = `
+          <div>
+            <strong>Manual Assets</strong>
+          </div>
+          <div><strong>${formatCurrency(manualAssets.reduce((sum, asset) => sum + (asset.current_value || 0), 0))}</strong></div>
+        `;
+        list.appendChild(manualLi);
+
+        manualAssets.sort((a, b) => a.name.localeCompare(b.name));
+
+        manualAssets.forEach(asset => {
+          const assetLi = document.createElement("li");
+          assetLi.className = "account-item";
+          assetLi.innerHTML = `
+            <div style="padding-left: 1.5rem;">
+              <div>${asset.name}</div>
+              <div class="small">${asset.asset_type === "real_estate" ? "Real Estate" : "Other Asset"}</div>
+            </div>
+            <div>${formatCurrency(asset.current_value || 0)}</div>
+          `;
+          list.appendChild(assetLi);
+        });
+      }
+    }
+
+    async function loadDashboard() {
+      const [summary, accounts, trends, guidance] = await Promise.all([
+        fetch("/dashboard/summary").then(r => r.json()),
+        fetch("/accounts").then(r => r.json()),
+        fetch("/trends?months=6").then(r => r.json()),
+        fetch("/advisor/diversification").then(r => r.json())
+      ]);
+
+      document.getElementById("assets-value").textContent = formatCurrency(summary.totals.assets);
+      document.getElementById("liabilities-value").textContent = formatCurrency(summary.totals.liabilities);
+      document.getElementById("net-worth-value").textContent = formatCurrency(summary.totals.net_worth);
+      document.getElementById("mom-value").textContent = formatCurrency(summary.totals.month_over_month_change);
+      document.getElementById("history-pill").textContent =
+        `${summary.history_months_available} months loaded now, storage target ${trends.retention_target_months} months`;
+
+      const netWorthChanges = trends.net_worth.map((point, index, series) => ({
+        month: point.month,
+        value: index === 0 ? 0 : point.value - series[index - 1].value
+      })).slice(1);
+      GoogleChartsWrapper.drawBarChart("net-worth-chart", netWorthChanges);
+
+      const assetPalette = [
+        "#1f7a63",
+        "#c26a2d",
+        "#d4a43a",
+        "#6b8e7a",
+        "#9b5b7a",
+        "#4e7ca1",
+        "#b44747",
+        "#7e6aa2"
+      ];
+
+      // Group accounts by account_type for asset breakdown
+      const accountsByType = {};
+      const categoryLabels = {
+        "checking": "Checking",
+        "savings": "Savings",
+        "brokerage": "Brokerage",
+        "retirement": "Retirement"
+      };
+
+      accounts.accounts.forEach(account => {
+        if (!accountsByType[account.account_type]) {
+          accountsByType[account.account_type] = 0;
+        }
+        accountsByType[account.account_type] += account.current_value || 0;
+      });
+
+      // Build asset breakdown by main category
+      const assetBreakdown = [
+        ...Object.entries(accountsByType)
+          .filter(([, value]) => value > 0)
+          .map(([type, value]) => ({
+            name: categoryLabels[type] || type,
+            value: value
+          })),
+        ...accounts.manual_assets
+          .filter(asset => (asset.current_value || 0) > 0)
+          .map(asset => ({ name: asset.name, value: asset.current_value || 0 }))
+      ].sort((left, right) => right.value - left.value);
+      const totalAssetValue = assetBreakdown.reduce((sum, item) => sum + item.value, 0);
+      const assetChartItems = assetBreakdown.map((item, index) => ({
+        ...item,
+        color: assetPalette[index % assetPalette.length],
+        share: ((item.value / totalAssetValue) * 100).toFixed(1)
+      }));
+      GoogleChartsWrapper.drawPieChart("total-assets-chart", assetChartItems);
+      renderPieLegend(assetChartItems);
+
+      await renderAllocation(summary.allocation);
+
+      renderGroupedAccounts("accounts-list", accounts.accounts, accounts.manual_assets);
+
+      renderList("liabilities-list", accounts.liabilities, item => `
+        <div>
+          <strong>${item.name}</strong>
+          <div class="small">${item.liability_type.replaceAll("_", " ")}</div>
+        </div>
+        <div>${formatCurrency(item.current_balance)}</div>
+      `);
+
+      renderList("guidance-list", guidance.suggestions, item => `
+        <div>
+          <strong>${item.title}</strong>
+          <div class="small">${item.rationale}</div>
+        </div>
+        <div class="small">${item.severity}</div>
+      `);
+    }
+
+    loadDashboard().catch(error => {
+      document.getElementById("history-pill").textContent = "Unable to load dashboard data";
+      console.error(error);
+    });
+  </script>
+</body>
+</html>
